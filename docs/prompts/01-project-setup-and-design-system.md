@@ -47,7 +47,7 @@ You are extending an existing monorepo:
 
 ## Tech Stack
 - **Client:** React 19, TypeScript 5.x (strict, **no `any` for domain data**, functional components + hooks only), Vite, React Router v7 (or v6), Redux Toolkit + RTK Query, SCSS with CSS custom properties, Jest + React Testing Library (`>= 75%` coverage target).
-- **Server:** Node.js 24 LTS (26 LTS ok), Express, **ESM JavaScript (`"type": "module"`, matching actual boilerplate — use `import`/`export` with explicit `.js` relative imports)**, MongoDB 8.x + Mongoose (**local single-member replica set `rs0`** for transactions), `swagger-ui-express`, `swagger-jsdoc`, `jsonwebtoken`, Jest + Supertest (`>= 75%` coverage target). **NO `zod`, `helmet`, `express-rate-limit`, `cors`, `dotenv`, `nodemon`, or `bcrypt`/`bcryptjs`!** Use Node 24 built-ins (`--env-file=.env`, `--watch`, `crypto.scrypt`) and a tiny inline CORS/security-header middleware.
+- **Server:** Node.js 24 LTS (26 LTS ok), Express, **ESM JavaScript (`"type": "module"`, matching actual boilerplate — use `import`/`export` with explicit `.js` relative imports)**, MongoDB 8.x + Mongoose (**standalone MongoDB — NO replica set `rs0` / NO multi-document transactions**), `swagger-ui-express`, `swagger-jsdoc`, `jsonwebtoken`, Jest + Supertest (`>= 75%` coverage target). **NO `zod`, `helmet`, `express-rate-limit`, `cors`, `dotenv`, `nodemon`, or `bcrypt`/`bcryptjs`!** Use Node 24 built-ins (`--env-file=.env`, `--watch`, `crypto.scrypt`) and a tiny inline CORS/security-header middleware.
 
 ---
 
@@ -139,7 +139,7 @@ You are extending an existing monorepo:
 ## Exact Files to Create or Modify
 
 ### Server
-1. `server/.env.example` — `PORT=5000`, `MONGO_URI=mongodb://127.0.0.1:27017/approveit?replicaSet=rs0`, `JWT_SECRET=change-me-in-production`, `JWT_EXPIRES_IN=8h`, `CLIENT_ORIGIN=http://localhost:5173`, `NODE_ENV=development`
+1. `server/.env.example` — `PORT=5000`, `MONGO_URI=mongodb://127.0.0.1:27017/approveit`, `JWT_SECRET=change-me-in-production`, `JWT_EXPIRES_IN=8h`, `CLIENT_ORIGIN=http://localhost:5173`, `NODE_ENV=development`
 2. `server/src/config/env.js` — loads and validates required env vars (no hardcoded secrets)
 3. `server/src/config/db.js` — Mongoose connection helper (`connectDB`, `disconnectDB`, `getDbStatus`)
 4. `server/src/config/swagger.js` — `swagger-ui-express` + `swagger-jsdoc` base OpenAPI 3.0 config at `/api-docs`
@@ -177,5 +177,5 @@ You are extending an existing monorepo:
 ## Output Format Instructions
 - Output **complete, copy-paste-ready code** for every file above — **zero `// TODO` comments or omitted placeholders**.
 - Print the exact relative file path above each code block.
-- Include exact `npm install` commands to run in `server/` and `client/` and the one-time MongoDB `rs0` replica-set setup command.
+- Include exact `npm install` commands to run in `server/` and `client/` (standard standalone MongoDB — no replica-set commands needed).
 - Note any assumptions explicitly before coding — or STOP and ask if anything is unclear.

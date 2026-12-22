@@ -16,7 +16,7 @@
 | Frontend Icons & Font | Existing `client/src/assets/icons/` (103 Lucide SVGs) + `Inter` font | Built on existing boilerplate (`hu-reactnode-final-assignment-rchoud...`); preserve `.github/`, `Dockerfile`, `nginx.conf`, `default.conf`, `bypass`, `client/src/assets/*` |
 | Frontend Testing | Jest + React Testing Library (`≥ 75%` coverage) | Separate Jest config for Vite client; keep `.oxlintrc.json` intact |
 | Backend | Node.js 24 LTS (26 LTS accepted), Express, **ESM JavaScript (`"type": "module"`)** | Layering: `Routes → Controllers → Services → Models`; explicit `.js` imports; plain JS validators (NO `zod`/`helmet`/`cors`/`dotenv`/`nodemon`/`express-rate-limit`) |
-| Database | MongoDB 8.x + Mongoose (**local single-member replica set `rs0`**) | 10 collections; transactions + optimistic `version` check (`Q10-A`) |
+| Database | MongoDB 8.x + Mongoose (**standalone — NO replica set / NO transactions**) | 10 collections; optimistic `version` conditional `findOneAndUpdate` + atomic `$inc` balance updates + compensating rollback |
 | Auth & Docs | JWT Bearer token + **Node.js built-in `crypto.scrypt`** (random 16-byte salt + `timingSafeEqual`; **NO `bcrypt`/`bcryptjs`**) + `swagger-ui-express` (`/api-docs`) | Token stored exclusively via `tokenHelper` (`getToken`, `setToken`, `clearToken`) in `memory` or `sessionStorage` |
 | Backend Testing | Jest + Supertest (`≥ 75%` coverage) | Unit + API integration tests |
 
@@ -195,7 +195,7 @@
 | `FR-20` | Atomic balance deduction & restoration | M3.4 | Request action service | Balance updated exactly once |
 | `FR-21` | Delegation (date range, no self/circular) | M3.3 | `DelegationsPage` (`58–59/78`) | Overlapping circular rejected; delete revokes access |
 | `FR-22` | On-behalf-of acting & audit entry | M3.3 | `RequestDetailPage` (`56/78`) | Banner shown; timeline records delegate |
-| `FR-23` | Step timeout auto-advance → auto-approve on final step (15 s job) | M3.3 | Server scheduler | Moves to next step on timeout; if no next step, auto-approves (once/step, transactional balance deduct) |
+| `FR-23` | Step timeout auto-advance → auto-approve on final step (15 s job) | M3.3 | Server scheduler | Moves to next step on timeout; if no next step, auto-approves (once/step, atomic conditional balance deduct) |
 | `FR-24` | All Requests (HR/Admin Oversight) | M4.2 | `AllRequestsPage` (`68/78`) | Multi-filter + link to detail |
 | `FR-25` | Audit Explorer (HR/Admin Oversight) | M4.2 | `AuditExplorerPage` (`69/78`) | Filter by request/actor/action/date; side history |
 | `FR-26` | Role-aware Dashboard | M4.1 | `DashboardPage` (`31–35/78`) | Live numbers per role; quick actions |

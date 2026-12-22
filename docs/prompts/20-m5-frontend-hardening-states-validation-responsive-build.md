@@ -59,10 +59,10 @@ Perform a disciplined hardening pass across the client (and README/documentation
 ### 5. Documentation & Coverage (`README.md`)
 - Update root `README.md` with:
   - Project overview, architecture & tech stack
-  - Setup steps (**including one-time MongoDB `rs0` replica-set setup**: `mongod --replSet rs0`, `rs.initiate()`, `replicaSet=rs0` URI!)
+  - Setup steps (standalone MongoDB `mongodb://127.0.0.1:27017/approveit` — no replica set required!)
   - Environment variable reference (client & server `.env.example`)
   - Database schema & 10-collection data model diagram (Mermaid `erDiagram`)
-  - Design decisions & viva rationale (optimistic `version` + transaction, snapshot workflow, `crypto.scrypt` password hashing, strict same-role delegation, timeout auto-advance → auto-approve on final step, `tokenHelper`, HR self-request routing)
+  - Design decisions & viva rationale (optimistic `version` + atomic conditional `findOneAndUpdate` + compensating rollback for standalone MongoDB, snapshot workflow, `crypto.scrypt` password hashing, strict same-role delegation, timeout auto-advance → auto-approve on final step, `tokenHelper`, HR self-request routing)
   - All 37 API endpoints with sample request/response JSON (pointing to `/api-docs`)
   - Demo accounts table (**including `hr2@approveit.test`**, password `Test@1234`)
   - Placeholder section to paste final Jest `--coverage` tables for client & server (`>= 75%`).

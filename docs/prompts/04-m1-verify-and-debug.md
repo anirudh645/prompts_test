@@ -41,7 +41,7 @@ If any needed file or log is missing to diagnose an issue, **STOP and ask me for
 - Rapid double-click on Login/Register → button shows loading spinner and prevents duplicate requests.
 - `375px`, `768px`, `1280px` Chrome DevTools checks → zero horizontal overflow.
 - Check CORS headers match `CLIENT_ORIGIN` and Vite `VITE_API_BASE_URL`.
-- Check MongoDB replica set URI (`?replicaSet=rs0`) connects cleanly.
+- Check standalone MongoDB URI (`mongodb://127.0.0.1:27017/approveit`) connects cleanly (no `replicaSet=rs0` required).
 
 ---
 

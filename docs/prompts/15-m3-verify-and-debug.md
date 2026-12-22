@@ -29,14 +29,14 @@ If any needed file or log is missing, **STOP and ask me for that exact snippet r
 - [ ] **Two simultaneous approves** on the same request (two browser tabs or `Promise.all` Supertest) → **exactly one `200`, one `409`** with `conflict` metadata; `ConflictNotice` renders & refreshes; balance changed **once**.
 - [ ] Delegate acts during active window → `AuditTimeline` records `"on behalf of {delegator}"`; removing delegation (`204`) revokes access immediately.
 - [ ] Self-delegation, past dates, overlapping duplicate, cross-role delegation (`MANAGER → HR` or `HR → MANAGER`), Admin delegation (`403`), and overlapping circular delegation are all rejected.
-- [ ] **1-minute timeout test (`C2`):** Step 1 times out automatically **without opening app** → advances to Step 2 using Step 2's timeout; when the **final step** times out → request is **automatically APPROVED** and Leave balance is deducted once inside a transaction (never fires twice on the same step).
+- [ ] **1-minute timeout test (`C2`):** Step 1 times out automatically **without opening app** → advances to Step 2 using Step 2's timeout; when the **final step** times out → request is **automatically APPROVED** and Leave balance is deducted once atomically (never fires twice on the same step).
 - [ ] Request visibility (`C3-A`): Owner, current/past approver, active delegate, every `HR`, and every `ADMIN` can view; unrelated Employees/Managers get `403`.
 - [ ] HR user cannot approve their own request (`403`).
 - [ ] Jest coverage `>= 75%` on **both** client and server.
 
 ## 3. Edge Cases & Debugging Checks
 - Verify `POST /requests/:id/actions` checks **`version` BEFORE authorization** so slower approver receives `409`, not `403`.
-- Verify MongoDB replica set (`rs0`) supports multi-document transactions cleanly (no `Transaction numbers are only allowed on a replica set member` error).
+- Verify standalone MongoDB works with zero `mongoose.startSession()` / transaction calls (no `Transaction numbers are only allowed on a replica set member` errors!).
 - Verify `escalationJob` timer does NOT keep Jest process hanging open after tests finish.
 
 ---

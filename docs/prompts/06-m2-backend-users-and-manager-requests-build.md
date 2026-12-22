@@ -46,8 +46,8 @@ If any required detail, schema, or edge case is missing from the context below, 
    - Body: `{ decision: 'APPROVE' | 'REJECT', comment?: string }`
    - If `decision === 'REJECT'`, **`comment` is required** (max `300` chars) → `400` `fieldErrors: { comment: 'A comment is required' }`.
    - Must be currently `PENDING` (otherwise `409`).
-   - **On `APPROVE` (inside MongoDB transaction):**
-     - Re-run loop check; update employee's `managerId` to `requestedManagerId`; set request `status: 'APPROVED'`, `decidedBy`, `decidedAt`, `comment`.
+   - **On `APPROVE` (standalone MongoDB — conditional atomic update, NO transactions):**
+     - Re-run loop check; atomically claim the pending request via `ManagerRequest.findOneAndUpdate({ _id: id, status: 'PENDING' }, { $set: { status: 'APPROVED', decidedBy, decidedAt, comment } }, { new: true })` (if null → `409`); update employee's `managerId` to `requestedManagerId` (rolling back status to `PENDING` if user update fails).
      - Existing `PENDING` requests stay with their current approver (do NOT reassign them).
    - **On `REJECT`:** set `status: 'REJECTED'`, `decidedBy`, `decidedAt`, `comment`.
    - **Audit:** record `MANAGER_REQUEST_DECIDED`.

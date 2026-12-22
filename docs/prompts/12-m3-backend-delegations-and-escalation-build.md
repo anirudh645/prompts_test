@@ -47,7 +47,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 - **Query:** `Request.find({ status: 'PENDING', dueAt: { $lte: now } })`.
 - **Single-fire per step rule (confirmed `C2`):** check the current step snapshot (`steps[currentStep - 1]`).
   - **If `step.escalated === true`:** DO NOT process again!
-  - **If `step.escalated === false` (inside MongoDB transaction + optimistic `version` check to avoid duplicate sweeps):**
+  - **If `step.escalated === false` (standalone MongoDB — atomic conditional `findOneAndUpdate({ _id, version, status: 'PENDING', dueAt: { $lte: now } })` to prevent duplicate sweeps, NO transactions):**
     - Mark current step: `step.escalated = true`, `step.escalatedAt = now`, `step.action = 'AUTO_ADVANCED'`.
     - **Case A — There IS a next step (`request.currentStep < request.steps.length`):**
       - Advance `request.currentStep += 1` to the next step in `request.steps`.
@@ -56,7 +56,7 @@ If any required detail, schema, or edge case is missing from the context below, 
       - Record `ESCALATED` audit entry (`actorId: null`, `category: 'SYSTEM'`, comment: `"Timed out at Step {k}; automatically moved to Step {k+1} ({label})."`).
       - Notify next step approver(s) (`ACTION_REQUIRED`) and requester (`ESCALATION`).
     - **Case B — There is NO next step (`request.currentStep === request.steps.length`):**
-      - **Automatically APPROVE the request** inside the same MongoDB transaction!
+      - **Automatically APPROVE the request** (atomic conditional update + compensating rollback if balance fails — NO transactions!):
       - If `request.type === 'LEAVE'`:
         - Re-verify requester has `leaveTotal - leaveUsed >= request.days`.
         - If sufficient: atomically update requester `$inc: { leaveUsed: request.days, leavePending: -request.days }` + record `SYSTEM_NOTE` audit (`"Deducted N days from leave balance"`).
@@ -76,7 +76,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 4. `server/src/routes/delegationRoutes.js` (Swagger `@openapi` JSDoc)
 5. `server/src/jobs/escalationJob.js` (`runEscalationSweep`, `startEscalationScheduler`, `stopEscalationScheduler`)
 6. Update `server/src/utils/mappers.js` (`toDelegationDto`), `server/src/app.js` (mount `/delegations`), `server/index.js` (start/stop scheduler cleanly)
-7. Tests: `server/tests/delegations.test.js`, `server/tests/escalation.test.js` (cover: Employee/Admin `403`, cross-role Manager→HR / HR→Manager rejected, past date `400`, self-delegate `400`, direct & 3-node overlapping circular rejected, non-overlapping reverse delegation allowed, DELETE returns `204` & revokes inbox access, sweep **advances Step 1 → Step 2** using Step 2's timeout, sweep on **final step auto-approves** & deducts Leave balance once inside transaction, insufficient balance blocks auto-approval cleanly, never double-fires on the same step).
+7. Tests: `server/tests/delegations.test.js`, `server/tests/escalation.test.js` (cover: Employee/Admin `403`, cross-role Manager→HR / HR→Manager rejected, past date `400`, self-delegate `400`, direct & 3-node overlapping circular rejected, non-overlapping reverse delegation allowed, DELETE returns `204` & revokes inbox access, sweep **advances Step 1 → Step 2** using Step 2's timeout, sweep on **final step auto-approves** & deducts Leave balance once atomically, insufficient balance blocks auto-approval cleanly, never double-fires on the same step).
 
 ## Output Format Instructions
 - Output **complete, copy-paste-ready code** per file with zero `// TODO` or omitted placeholders.

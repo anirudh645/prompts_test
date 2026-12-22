@@ -22,7 +22,7 @@ AND produce clean Markdown coverage summary tables ready to paste into the root 
 
 ## Tech Stack & Test Config Constraints
 - **Client (`client/`):** React 19, TypeScript 5.x, Jest + `ts-jest` + React Testing Library + `@testing-library/jest-dom` + `jest-environment-jsdom`. SCSS modules mocked via `identity-obj-proxy`.
-- **Server (`server/`):** **ESM JavaScript (`"type": "module"`, explicit `.js` imports)**, Express, Mongoose (MongoDB `rs0` replica set or test DB), Jest (ESM via `NODE_OPTIONS=--experimental-vm-modules`) + Supertest. **Ensure `escalationJob` interval is NOT left running** so Jest exits cleanly without `--forceExit`!
+- **Server (`server/`):** **ESM JavaScript (`"type": "module"`, explicit `.js` imports)**, Express, Mongoose (**standalone MongoDB — no replica set / no transactions**), Jest (ESM via `NODE_OPTIONS=--experimental-vm-modules`) + Supertest. **Ensure `escalationJob` interval is NOT left running** so Jest exits cleanly without `--forceExit`!
 - **Commands to run first:**
   - In `server/`: `npm run test:coverage` (or `npx jest --coverage`)
   - In `client/`: `npm run test:coverage` (or `npx jest --coverage`)

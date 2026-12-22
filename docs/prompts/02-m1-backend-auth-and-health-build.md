@@ -10,7 +10,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 ---
 
 ## Tech Stack & Dependencies from Prompt 01
-- Node.js 24 LTS, Express, **ESM JavaScript (`"type": "module"`, `import`/`export` with explicit `.js` relative imports)**, Mongoose (MongoDB 8.x local `rs0`), **Node.js built-in `crypto` (NO `bcrypt`/`bcryptjs`)**, `jsonwebtoken`, **plain JS validator functions (NO `zod`)**, `swagger-jsdoc`, Jest (ESM) + Supertest.
+- Node.js 24 LTS, Express, **ESM JavaScript (`"type": "module"`, `import`/`export` with explicit `.js` relative imports)**, Mongoose (standalone MongoDB 8.x — no replica set), **Node.js built-in `crypto` (NO `bcrypt`/`bcryptjs`)**, `jsonwebtoken`, **plain JS validator functions (NO `zod`)**, `swagger-jsdoc`, Jest (ESM) + Supertest.
 - Existing modules from Prompt 01:
   - `server/src/config/env.js` (`PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_ORIGIN`)
   - `server/src/config/db.js` (`connectDB`, `disconnectDB`, `getDbStatus`)

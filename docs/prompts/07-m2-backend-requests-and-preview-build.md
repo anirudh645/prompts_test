@@ -31,7 +31,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 - **Leave balance check:**
   - `available = user.leaveTotal - user.leaveUsed - user.leavePending`.
   - If `type === 'LEAVE'` and `days > available` → `400` (`fieldErrors: { startDate: 'Insufficient leave balance' }`).
-  - When `LEAVE` is raised (inside **MongoDB transaction**): increment `user.leavePending` by `days` (do NOT touch `leaveUsed` until final approval!).
+  - When `LEAVE` is raised (standalone MongoDB — **NO transactions**): conditionally reserve pending leave atomically with `User.findOneAndUpdate({ _id: requesterId, $expr: { $gte: [{ $subtract: ['$leaveTotal', { $add: ['$leaveUsed', '$leavePending'] }] }, days] } }, { $inc: { leavePending: days } }, { new: true })` **before** inserting the request (if null → `400` insufficient balance; if `Request.create` fails, immediately compensate with `$inc: { leavePending: -days }`). Do NOT touch `leaveUsed` until final approval!
 - **Expense validation:**
   - `category` required (must exist in DB `categories` for `EXPENSE`).
   - `amount` required, numeric, `> 0`.
@@ -47,11 +47,11 @@ If any required detail, schema, or edge case is missing from the context below, 
     - **No reporting manager needed!** Check that at least one **other** `HR` user exists (`_id !== requester.id`). If none → `400` `{ message: 'No other HR user available to approve your request' }`.
     - Force Step 1 (and any step) to `approverRole = 'HR'`, `approverId = null` (so any *other* HR user can approve — nobody can ever approve their own request!).
 - **Atomic running request number:**
-  - `Counter.findOneAndUpdate({ name: 'requestNumber' }, { $inc: { value: 1 } }, { new: true, upsert: true, session })` → e.g. `2041`.
+  - `Counter.findOneAndUpdate({ name: 'requestNumber' }, { $inc: { value: 1 } }, { new: true, upsert: true })` → e.g. `2041`.
 - **Withdraw (`POST /requests/{id}/withdraw`):**
   - Only owner (`requesterId === req.user.id`).
   - Allowed only when `status` is `'PENDING'` or `'SENT_BACK'` (otherwise `409`).
-  - Inside **MongoDB transaction**: set `status: 'WITHDRAWN'`, increment `version`, clear `dueAt`, if `type === 'LEAVE'` decrement `user.leavePending` by `days`. Record `WITHDRAWN` audit entry.
+  - Atomically claim with `Request.findOneAndUpdate({ _id: id, requesterId, status: { $in: ['PENDING', 'SENT_BACK'] } }, { $set: { status: 'WITHDRAWN', dueAt: null }, $inc: { version: 1 } }, { new: true })` (if null → `409`); if `type === 'LEAVE'`, decrement `user.leavePending` by `days` (`$inc: { leavePending: -days }`). Record `WITHDRAWN` audit entry.
 
 ---
 

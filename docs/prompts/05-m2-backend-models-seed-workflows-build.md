@@ -10,7 +10,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 ---
 
 ## Tech Stack & Dependencies from Prompts 01–02
-- Node.js 24 LTS, Express, **ESM JavaScript (`"type": "module"`, explicit `.js` imports)**, Mongoose (MongoDB 8.x local replica set `rs0`), **plain JS validator functions (NO `zod`)**, Jest (ESM) + Supertest.
+- Node.js 24 LTS, Express, **ESM JavaScript (`"type": "module"`, explicit `.js` imports)**, Mongoose (standalone MongoDB 8.x — no replica set / no transactions), **plain JS validator functions (NO `zod`)**, Jest (ESM) + Supertest.
 - Existing files: `server/src/models/User.js`, `server/src/middleware/{auth,validate,errorHandler}.js`, `server/src/utils/{AppError,asyncHandler,pagination,mappers}.js`, `server/src/app.js`.
 - **Consistent Paginated Envelope:** `{ items, page, size, totalItems, totalPages }`.
 - **Consistent Error Envelope:** `{ message, code?, fieldErrors? }`.
@@ -152,8 +152,8 @@ If any required detail, schema, or edge case is missing from the context below, 
 ## Exact Files to Create or Modify
 1. `server/src/models/{Workflow,Category,Holiday,Counter,Request,AuditEntry,ManagerRequest,Notification,Delegation}.js`
 2. `server/src/scripts/seed.js` (also add `"seed": "node src/scripts/seed.js"` in `server/package.json`)
-3. `server/src/services/auditService.js` (`recordAudit(entry, session?)` — append-only, supports MongoDB transaction session!)
-4. `server/src/services/notificationService.js` (`createNotification(payload, session?)`, `createNotifications(payloads, session?)`)
+3. `server/src/services/auditService.js` (`recordAudit(entry)` — append-only, standalone MongoDB write)
+4. `server/src/services/notificationService.js` (`createNotification(payload)`, `createNotifications(payloads)`)
 5. `server/src/services/workflowService.js` (`listWorkflows`, `getWorkflowById`, `createWorkflow`, `updateWorkflow`, **`evaluateWorkflowSteps(workflow, requestData)`** reusable by preview & request creation!)
 6. `server/src/validators/workflowValidators.js`
 7. `server/src/controllers/workflowController.js`

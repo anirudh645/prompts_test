@@ -35,7 +35,7 @@ If any test log, coverage summary, or file is missing, **STOP and ask me for it 
 ## 3. Testing, Demo Data & Git Hygiene Check
 - [ ] Client Jest coverage (`npm run test:coverage`): statements/branches/functions/lines **`>= 75%`**.
 - [ ] Server Jest coverage (`npm run test:coverage`): statements/branches/functions/lines **`>= 75%`**.
-- [ ] Coverage summaries included in root `README.md` alongside MongoDB `rs0` replica-set setup instructions.
+- [ ] Coverage summaries included in root `README.md` alongside standalone MongoDB setup instructions.
 - [ ] Demo accounts seeded and verified with password `Test@1234`: `admin@approveit.test`, `hr@approveit.test`, **`hr2@approveit.test`**, `manager1@approveit.test`, `manager2@approveit.test`, `employee1`–`4@approveit.test`.
 - [ ] At least one workflow step configured with **1-minute escalation timeout** for live evaluation rehearsal.
 - [ ] Live rehearsal passes: Register→Login→Refresh→Logout · No-Manager→Request Manager→Admin Approve · Raise Leave/WFH/Expense→Preview Updates · Multi-step Approve→Balance Deducted Once · Send Back→Edit & Resubmit→Restarts Step 1 · Cancel Future Leave→Balance Restored · Simultaneous Approve→`200` + `409 ConflictNotice` · Same-Role Delegation `"on behalf of"` + Remove · 1-min Timeout advances to next step / auto-approves on final step · Bell 30 s update + Mark Read.
