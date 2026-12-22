@@ -37,7 +37,8 @@
 
 ## Key Confirmed Decisions (Locked In Across All Prompts)
 
-- **Password hashing:** **Node.js built-in `crypto` (`scrypt` + 16-byte random salt + `crypto.timingSafeEqual`)** — **NO `bcrypt`/`bcryptjs`**.
+- **Server module system & minimal dependencies:** `server/` uses **ESM (`"type": "module"`)** with `import`/`export` and explicit `.js` relative imports (Jest runs with `transform: {}` + `NODE_OPTIONS=--experimental-vm-modules`). **Do NOT install `zod`, `helmet`, `express-rate-limit`, `cors`, `dotenv`, `nodemon`, or `bcrypt`/`bcryptjs`** — use plain JS validators, tiny CORS & security-header middleware, Node 24 built-in `--env-file=.env` / `--watch`, and Node built-in `crypto.scrypt`.
+- **Pagination & `StatusBadge` defaults:** `page = 1` (1-indexed), `size = 10` (max `100`, UI options `[10, 20, 50]`), default sort `-createdAt` (allowlisted). `StatusBadge` accepts `status: RequestStatus | 'ESCALATED'` (keeping `RequestStatus` strictly to the 6 stored statuses).
 - **Delegation (strict same-role):** **NO delegate for `ADMIN` (`403`)**. `MANAGER` can ONLY delegate to another `MANAGER`. `HR` can ONLY delegate to another `HR`.
 - **Roles (`C1-B`):** `EMPLOYEE`, `MANAGER`, `HR` can raise requests (`POST/GET /requests`). `ADMIN` cannot raise or approve requests (no `My Requests` / `+ New Request` / `Inbox` nav links). Approver types are strictly `REPORTING_MANAGER` and `HR_ROLE`.
 - **Timeout rule (`C2`):** Every 15 s, if a step times out (`dueAt <= now`, `escalated === false`): **move to the next step in the workflow** (restarting countdown for that step's timeout); **if there is no next step, automatically APPROVE the request** (deducting Leave balance atomically in the same MongoDB transaction!).

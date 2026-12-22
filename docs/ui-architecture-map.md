@@ -15,7 +15,7 @@
 | Frontend | React 19, TypeScript 5.x, Vite, React Router, Redux Toolkit + RTK Query, SCSS + CSS custom properties | Functional components & hooks only; no `any` for domain data; Atomic Design |
 | Frontend Icons & Font | Existing `client/src/assets/icons/` (103 Lucide SVGs) + `Inter` font | Built on existing boilerplate (`hu-reactnode-final-assignment-rchoud...`); preserve `.github/`, `Dockerfile`, `nginx.conf`, `default.conf`, `bypass`, `client/src/assets/*` |
 | Frontend Testing | Jest + React Testing Library (`≥ 75%` coverage) | Separate Jest config for Vite client; keep `.oxlintrc.json` intact |
-| Backend | Node.js 24 LTS (26 LTS accepted), Express, **JavaScript** (per Decisions Doc p. 15) | Layering: `Routes → Controllers → Services → Models` |
+| Backend | Node.js 24 LTS (26 LTS accepted), Express, **ESM JavaScript (`"type": "module"`)** | Layering: `Routes → Controllers → Services → Models`; explicit `.js` imports; plain JS validators (NO `zod`/`helmet`/`cors`/`dotenv`/`nodemon`/`express-rate-limit`) |
 | Database | MongoDB 8.x + Mongoose (**local single-member replica set `rs0`**) | 10 collections; transactions + optimistic `version` check (`Q10-A`) |
 | Auth & Docs | JWT Bearer token + **Node.js built-in `crypto.scrypt`** (random 16-byte salt + `timingSafeEqual`; **NO `bcrypt`/`bcryptjs`**) + `swagger-ui-express` (`/api-docs`) | Token stored exclusively via `tokenHelper` (`getToken`, `setToken`, `clearToken`) in `memory` or `sessionStorage` |
 | Backend Testing | Jest + Supertest (`≥ 75%` coverage) | Unit + API integration tests |

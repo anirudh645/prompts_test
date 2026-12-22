@@ -10,7 +10,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 ---
 
 ## Tech Stack & Dependencies from Prompts 01–02
-- Node.js 24 LTS, Express, CommonJS JavaScript, Mongoose (MongoDB 8.x local replica set `rs0`), Zod, Jest + Supertest.
+- Node.js 24 LTS, Express, **ESM JavaScript (`"type": "module"`, explicit `.js` imports)**, Mongoose (MongoDB 8.x local replica set `rs0`), **plain JS validator functions (NO `zod`)**, Jest (ESM) + Supertest.
 - Existing files: `server/src/models/User.js`, `server/src/middleware/{auth,validate,errorHandler}.js`, `server/src/utils/{AppError,asyncHandler,pagination,mappers}.js`, `server/src/app.js`.
 - **Consistent Paginated Envelope:** `{ items, page, size, totalItems, totalPages }`.
 - **Consistent Error Envelope:** `{ message, code?, fieldErrors? }`.

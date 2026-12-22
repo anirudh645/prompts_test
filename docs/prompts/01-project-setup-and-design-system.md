@@ -47,7 +47,7 @@ You are extending an existing monorepo:
 
 ## Tech Stack
 - **Client:** React 19, TypeScript 5.x (strict, **no `any` for domain data**, functional components + hooks only), Vite, React Router v7 (or v6), Redux Toolkit + RTK Query, SCSS with CSS custom properties, Jest + React Testing Library (`>= 75%` coverage target).
-- **Server:** Node.js 24 LTS (26 LTS ok), Express, **JavaScript** (CommonJS matching boilerplate), MongoDB 8.x + Mongoose (**local single-member replica set `rs0`** for transactions), `swagger-ui-express`, `cors`, `helmet`, `dotenv`, `express-rate-limit` (optional), Jest + Supertest (`>= 75%` coverage target).
+- **Server:** Node.js 24 LTS (26 LTS ok), Express, **ESM JavaScript (`"type": "module"`, matching actual boilerplate — use `import`/`export` with explicit `.js` relative imports)**, MongoDB 8.x + Mongoose (**local single-member replica set `rs0`** for transactions), `swagger-ui-express`, `swagger-jsdoc`, `jsonwebtoken`, Jest + Supertest (`>= 75%` coverage target). **NO `zod`, `helmet`, `express-rate-limit`, `cors`, `dotenv`, `nodemon`, or `bcrypt`/`bcryptjs`!** Use Node 24 built-ins (`--env-file=.env`, `--watch`, `crypto.scrypt`) and a tiny inline CORS/security-header middleware.
 
 ---
 
@@ -144,13 +144,13 @@ You are extending an existing monorepo:
 3. `server/src/config/db.js` — Mongoose connection helper (`connectDB`, `disconnectDB`, `getDbStatus`)
 4. `server/src/config/swagger.js` — `swagger-ui-express` + `swagger-jsdoc` base OpenAPI 3.0 config at `/api-docs`
 5. `server/src/utils/AppError.js` — custom error class (`statusCode`, `message`, `code`, `fieldErrors`, `conflict`)
-6. `server/src/utils/pagination.js` — `parsePagination(query)` (`page`, `size`, `sort`, allowlist) + `buildPaginatedResponse(items, page, size, totalItems)`
+6. `server/src/utils/pagination.js` — `parsePagination(query)` (`page` defaults to `1` [1-indexed], `size` defaults to `10` [max cap `100`, UI options `[10, 20, 50]`], `sort` defaults to `'-createdAt'` with endpoint allowlist) + `buildPaginatedResponse(items, page, size, totalItems)`
 7. `server/src/utils/asyncHandler.js` — Express async route wrapper
 8. `server/src/middleware/errorHandler.js` — global error handler + `notFoundHandler` producing the exact Error Response envelope
-9. `server/src/app.js` — Express app setup (JSON parser, CORS, helmet, `/api-docs`, `/api/v1` router mount, error handlers)
-10. `server/index.js` — starts DB connection and HTTP server
-11. `server/jest.config.js` — Jest config (`coverageThreshold` 75%, ignores `node_modules`)
-12. `server/package.json` — add scripts (`start`, `dev`, `test`, `test:coverage`) and needed dependencies (`express`, `mongoose`, `dotenv`, `cors`, `helmet`, `swagger-ui-express`, `swagger-jsdoc`, `jsonwebtoken`, `zod`, `jest`, `supertest`, `nodemon`) — **use Node.js built-in `crypto` for password hashing, NOT `bcrypt`/`bcryptjs`**!
+9. `server/src/app.js` — Express app setup (JSON parser, tiny custom CORS middleware matching `CLIENT_ORIGIN` + `X-Content-Type-Options: nosniff` header, `/api-docs`, `/api/v1` router mount, error handlers — **NO `cors` or `helmet` packages**)
+10. `server/index.js` — starts DB connection and HTTP server (keeps existing ESM boilerplate pattern)
+11. `server/jest.config.js` — ESM Jest config (`transform: {}`, `coverageThreshold` 75%, ignores `node_modules`)
+12. `server/package.json` — keep `"type": "module"`; add scripts (`"start": "node --env-file=.env index.js"`, `"dev": "node --watch --env-file=.env index.js"`, `"test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"`, `"test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"`) and **minimal** dependencies (`express`, `mongoose`, `swagger-ui-express`, `swagger-jsdoc`, `jsonwebtoken`; dev: `jest`, `supertest`) — **NO `zod`, `helmet`, `cors`, `dotenv`, `express-rate-limit`, `nodemon`, or `bcrypt`/`bcryptjs`**!
 
 ### Client
 1. `client/.env.example` — `VITE_API_BASE_URL=http://localhost:5000/api/v1`
@@ -160,7 +160,7 @@ You are extending an existing monorepo:
 5. `client/src/styles/global.scss` — CSS reset, typography defaults, `box-sizing`, skip link
 6. `client/src/types/common.ts` — `PaginatedResponse<T>`, `ApiError`, `Role` enum (`EMPLOYEE | MANAGER | HR | ADMIN`), `RequestType` enum (`LEAVE | WFH | EXPENSE`), `RequestStatus` enum (`PENDING | SENT_BACK | APPROVED | REJECTED | WITHDRAWN | CANCELLED`)
 7. `client/src/components/atoms/Button/Button.tsx` + `Button.module.scss` (variants: `primary`, `secondary`, `ghost`, `danger`, `success`; sizes: `sm`, `md`, `lg`; states: `default`, `hover`, `focus`, `loading` spinner, `disabled`; min `44×44px` tap target)
-8. `client/src/components/atoms/StatusBadge/StatusBadge.tsx` + `StatusBadge.module.scss` (7 statuses incl. `Escalated`, 2 sizes, dot + label)
+8. `client/src/components/atoms/StatusBadge/StatusBadge.tsx` + `StatusBadge.module.scss` (accepts `status: RequestStatus | 'ESCALATED'` — keeping `RequestStatus` strictly to the 6 stored statuses; 2 sizes, dot + label)
 9. `client/src/components/atoms/RoleBadge/RoleBadge.tsx` + `RoleBadge.module.scss`
 10. `client/src/components/atoms/RequestTypeBadge/RequestTypeBadge.tsx` + `RequestTypeBadge.module.scss`
 11. `client/src/components/atoms/Avatar/Avatar.tsx` + `Avatar.module.scss` (initials fallback, 6 deterministic pastel hash colors, optional `onLeave` amber dot)

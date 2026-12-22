@@ -10,7 +10,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 ---
 
 ## Tech Stack & Dependencies from Prompt 01
-- Node.js 24 LTS, Express, **CommonJS JavaScript**, Mongoose (MongoDB 8.x local `rs0`), **Node.js built-in `crypto` (NO `bcrypt`/`bcryptjs`)**, `jsonwebtoken`, `zod` (request validation), `swagger-jsdoc`, Jest + Supertest.
+- Node.js 24 LTS, Express, **ESM JavaScript (`"type": "module"`, `import`/`export` with explicit `.js` relative imports)**, Mongoose (MongoDB 8.x local `rs0`), **Node.js built-in `crypto` (NO `bcrypt`/`bcryptjs`)**, `jsonwebtoken`, **plain JS validator functions (NO `zod`)**, `swagger-jsdoc`, Jest (ESM) + Supertest.
 - Existing modules from Prompt 01:
   - `server/src/config/env.js` (`PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_ORIGIN`)
   - `server/src/config/db.js` (`connectDB`, `disconnectDB`, `getDbStatus`)
@@ -73,7 +73,7 @@ Returns ONLY: `{ id, fullName, email, role, managerId, leaveTotal, leaveUsed, le
    - `authenticate`: reads `Authorization: Bearer <token>`, verifies JWT, loads fresh user from DB (so role changes take effect immediately), attaches `req.user` (`{ id, fullName, email, role, managerId }`). Missing/invalid/expired token → `401`.
    - `authorize(...allowedRoles)`: checks `allowedRoles.includes(req.user.role)`. If not allowed → `403` `{ message: 'You do not have permission to perform this action', code: 'FORBIDDEN' }`.
 2. `server/src/middleware/validate.js`:
-   - `validate(schema, target = 'body')`: parses using Zod; on failure returns `400` `{ message: 'Validation failed', code: 'VALIDATION_ERROR', fieldErrors }` mapped cleanly to field keys.
+   - `validate(validatorFn, target = 'body')`: runs a plain JS validator returning `{ value, fieldErrors }` (**NO `zod`/external validation libraries**); on failure returns `400` `{ message: 'Validation failed', code: 'VALIDATION_ERROR', fieldErrors }` mapped cleanly to field keys.
 
 ---
 

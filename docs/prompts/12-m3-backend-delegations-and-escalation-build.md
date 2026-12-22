@@ -10,6 +10,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 ---
 
 ## Dependencies from Prompts 01–11
+- **Module system:** ESM (`"type": "module"`, `import`/`export` with `.js` extensions); plain JS validators (NO `zod`).
 - Models: `User`, `Delegation`, `Request`, `AuditEntry`, `Notification`
 - Services: `delegationLookupService`, `auditService.recordAudit`, `notificationService.createNotifications`
 - Utilities: `dateUtils.{getTodayStr, rangesOverlap}`, `AppError`, `asyncHandler`, `parsePagination`, `buildPaginatedResponse`

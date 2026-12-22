@@ -22,7 +22,7 @@ AND produce clean Markdown coverage summary tables ready to paste into the root 
 
 ## Tech Stack & Test Config Constraints
 - **Client (`client/`):** React 19, TypeScript 5.x, Jest + `ts-jest` + React Testing Library + `@testing-library/jest-dom` + `jest-environment-jsdom`. SCSS modules mocked via `identity-obj-proxy`.
-- **Server (`server/`):** CommonJS JavaScript, Express, Mongoose (MongoDB `rs0` replica set or test DB), Jest + Supertest. **Ensure `escalationJob` interval is NOT left running** so Jest exits cleanly without `--forceExit`!
+- **Server (`server/`):** **ESM JavaScript (`"type": "module"`, explicit `.js` imports)**, Express, Mongoose (MongoDB `rs0` replica set or test DB), Jest (ESM via `NODE_OPTIONS=--experimental-vm-modules`) + Supertest. **Ensure `escalationJob` interval is NOT left running** so Jest exits cleanly without `--forceExit`!
 - **Commands to run first:**
   - In `server/`: `npm run test:coverage` (or `npx jest --coverage`)
   - In `client/`: `npm run test:coverage` (or `npx jest --coverage`)
@@ -39,7 +39,7 @@ AND produce clean Markdown coverage summary tables ready to paste into the root 
 - `src/utils/password.js`: `crypto.scrypt` hash/verify valid, wrong password, malformed stored hash (zero `bcrypt`).
 - `src/utils/dateUtils.js`: weekend skipping, seeded holiday skipping (`2026-12-25`), `endDate < startDate`, `days === 0`, UTC/IST boundary safety, `rangesOverlap` edge cases.
 - `src/utils/pagination.js` & `src/utils/mappers.js`: invalid page/size/sort fallback, `passwordHash` & `__v` stripped.
-- `src/middleware/{auth,validate,errorHandler}.js`: missing/invalid/expired JWT → `401`, wrong role → `403`, Zod `fieldErrors` → `400`, Mongo duplicate key `11000` → `409`, unknown error → `500`.
+- `src/middleware/{auth,validate,errorHandler}.js`: missing/invalid/expired JWT → `401`, wrong role → `403`, plain JS validator `fieldErrors` → `400`, Mongo duplicate key `11000` → `409`, unknown error → `500`.
 - `src/services/workflowService.js`: empty steps `400`, all-conditional `400`, duplicate `requestType` `409`, condition evaluation (`DAYS > 3`, `AMOUNT > 5000`).
 - `src/services/userService.js` & `managerRequestService.js`: self-report `400`, 3-node loop `400`, `leaveTotal < leaveUsed` `400`, `picker=managers` vs `picker=delegates` (same-role only!), reject without comment `400`, approve notifies both.
 - `src/services/requestCreationService.js`: overlap `400`, insufficient balance `400`, no-manager `NO_MANAGER`, HR solo self-request `400`, HR multi-HR routing, withdraw restores `leavePending`, `POST /requests/preview`.

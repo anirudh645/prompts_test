@@ -10,6 +10,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 ---
 
 ## Dependencies from Prompts 01, 02, 05 & 06
+- **Module system:** ESM (`"type": "module"`, `import`/`export` with `.js` extensions); plain JS validators (NO `zod`).
 - Models: `User`, `Workflow`, `Category`, `Holiday`, `Counter`, `Request`, `AuditEntry`, `Notification`
 - Services: `workflowService.evaluateWorkflowSteps`, `auditService.recordAudit`, `notificationService.createNotifications`
 - Middleware: `authenticate`, `authorize`, `validate`

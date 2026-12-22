@@ -10,6 +10,7 @@ If any required detail, schema, or edge case is missing from the context below, 
 ---
 
 ## Dependencies from Prompts 01–07
+- **Module system:** ESM (`"type": "module"`, `import`/`export` with `.js` extensions); plain JS validators (NO `zod`).
 - MongoDB 8.x local **single-member replica set `rs0`** (**transactions REQUIRED — `Q10-A`**).
 - Models: `User`, `Workflow`, `Request`, `AuditEntry`, `Notification`, `Delegation`, `Holiday`, `Category`.
 - Services: `workflowService.evaluateWorkflowSteps`, `requestCreationService.resolveRequestSteps`, `auditService.recordAudit`, `notificationService.createNotifications`.
