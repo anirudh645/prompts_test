@@ -83,3 +83,26 @@ All 4 points confirmed — please also deliver the files in 2–3 batches so not
 - Yes: if requestedManagerId equals user.managerId, return 400 with fieldErrors: { requestedManagerId: 'You already report to this manager' }.
 
 Remember: server/ uses ESM ("type": "module") with .js imports, standalone MongoDB (NO transactions/startSession — use atomic conditional findOneAndUpdate + compensating rollback), and plain JS validators (NO zod). Proceed with Batch 1 now!
+
+==========================
+
+All 4 points confirmed — please deliver the files in 2–3 batches so nothing gets truncated.
+
+1. POST /requests/preview step labels, canSubmit & balanceAfter:
+- Reporting Manager step: label: 'Reporting Manager', approverName: manager.fullName (or 'Not assigned' if no manager), approverRole: null.
+- HR step: label: 'HR', approverName: 'HR Team', approverRole: 'HR'.
+- Yes: return HTTP 200 with canSubmit: false (instead of 400) when hasManager is false (or HR has no other HR user) or when LEAVE workingDays > available, so the UI can show the blocked state / warning cleanly without firing an error toast.
+- Yes: balanceAfter = Math.max(0, available - workingDays) for LEAVE, and null for WFH / EXPENSE.
+
+2. Initial Audit Entry & Approver Notification on POST /requests:
+- Yes: call recordAudit({ event: 'SUBMITTED', category: 'DECISION', requestId, requestNumber, actorId: requesterId, details: { type, summary, toStep: 1 } }).
+- Yes: send ACTION_REQUIRED notification — if approverId is set, notify approverId AND any active delegate covering today (removedAt: null, startDate <= today <= endDate); if approverRole === 'HR', notify all HR users excluding requesterId.
+
+3. toRequestDto exact fields:
+- Yes: { id, number, type, requester, category, startDate, endDate, days, amount, expenseDate, reason, status, steps, currentStep, approver, approverRole, dueAt, stepStartedAt, version, createdAt, updatedAt }.
+- Use populated actor summaries ({ id, fullName, email, role } | null) for requester, approver, and step approver/actedBy/onBehalfOf when present.
+
+4. GET /requests date range filters (from, to):
+- Yes: filter against createdAt using inclusive UTC day bounds (from + 'T00:00:00.000Z' to to + 'T23:59:59.999Z').
+
+Reminder: server/ uses ESM ("type": "module") with .js imports, standalone MongoDB (NO transactions/startSession — use atomic conditional findOneAndUpdate + compensating rollback for leavePending and Request.create), and plain JS validators (NO zod). Proceed with Batch 1 now!
