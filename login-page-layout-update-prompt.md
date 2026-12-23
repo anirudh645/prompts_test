@@ -152,3 +152,71 @@ Here are the exact API shapes and asset paths (matched to Prompt 07 backend):
 - Import them via standard Vite ES imports (e.g. import illNoManager from '../../../assets/illustrations/ill-no-manager.svg'). Do NOT inline them or move them to client/public/.
 
 Reminder: No checkboxes in MyRequests table, page sizes [10, 20, 50], strict TypeScript (no any), SCSS Modules with CSS custom properties, and please deliver in 2–3 batches so nothing gets truncated. Proceed!
+
+
+=============
+# Fix `/requests/new` Layout & Visual Polish to Match the ApproveIt Design Doc
+
+## Mandatory Clarification Rule
+If any component file (`NewRequestPage.tsx`, `RequestForm.tsx`, `ApprovalPathPreview.tsx`, `DateRangeCalendar.tsx`, `SegmentedControl.tsx`, or their `.module.scss` files) is missing below, **STOP and ask me for it before generating code**.
+
+## Constraints
+- **Do NOT** change API payloads, RTK Query endpoints, form validation logic, or the disabled-submit rule (`Submit request` stays disabled until the form is valid).
+- Use **React + TypeScript + SCSS Modules** with CSS custom properties only (no extra UI/icon/styling libraries; use existing `client/src/assets/icons/` SVGs).
+- Preserve full responsiveness at `375px`, `768px`, and `1280px` (`44×44px` min tap targets, zero horizontal overflow).
+
+## Exact Visual Bugs to Fix (From Current Screenshot → Design Doc)
+
+1. **Page Header & Sticky Navbar Clearance:**
+   - Ensure the `64px` sticky top bar has solid `background: var(--bg-surface)`, `border-bottom: 1px solid var(--border)`, and proper `z-index` so page content never clips beneath it.
+   - Add proper top padding inside the main content container (`max-width: 1200px`, `padding: 24px 32px` desktop, `24px` tablet, `16px` mobile).
+   - Render the **missing** page header above the 2-column layout:
+     - Breadcrumb: `My Requests / New request` (`12px`, `--text-tertiary`, clickable `My Requests` link)
+     - H1: `New request` (`30px / 38px`, bold `700`, `--text-primary`)
+     - Subtitle: `Choose a type, fill in the details and review the approval path` (`14px`, `--text-secondary`)
+
+2. **2-Column Grid & Card Styling:**
+   - Desktop (`> 1024px`): `grid-template-columns: minmax(0, 1fr) 360px` (preview max-width `420px`), `gap: 24px`, `align-items: start`.
+   - Form card: `background: var(--bg-surface)`, `border: 1px solid var(--border)`, `border-radius: 16px`, `padding: 24px`, `box-shadow: var(--shadow-1)`.
+
+3. **Request Type Segmented Switcher (`Leave | WFH | Expense`):**
+   - Pill container with `background: var(--bg-sunken)`, `padding: 4px`, `border-radius: 10px`, `display: inline-flex`, `gap: 4px`.
+   - Add **leading 16px icons** to each option: `plane` for `Leave`, `house` for `WFH`, `receipt` for `Expense`.
+   - Active tab: `background: var(--bg-surface)`, `color: var(--primary-700)`, `font-weight: 600`, `box-shadow: var(--shadow-1)`, `border-radius: 8px`.
+
+4. **Fix Field Grid Rows & Remove Stray Calendar Button:**
+   - **Remove the orphaned standalone calendar icon button** currently rendered below the `To *` field. Keep calendar trigger integrated cleanly inside the date input/field.
+   - **WFH:** Put `From *` and `To *` **side-by-side** in a 2-column grid (`grid-template-columns: 1fr 1fr; gap: 16px;`, stacking on `< 640px`). Below the dates, show the green pill `{N} working days` (`bg #DDF5E7`, `fg #145C3B`, `border-radius: 99px`, `padding: 4px 10px`, `12px / 600`).
+   - **Leave:** Put `Category *`, `From *`, and `To *` in a clean **3-column grid row** (stacking cleanly on tablet/mobile), followed by the green `{N} working days` pill + helper `Weekends and holidays are skipped`, then the `LeaveBalanceMeter` preview card.
+   - **Expense:** `Category *` full width, then `Amount (₹) *` and `Expense date *` **side-by-side** in a 2-column row, then `Description *`.
+   - All inputs: `height: 42px`, `border-radius: 10px`, `border: 1px solid var(--border)`, `padding: 0 12px`, `font-size: 14px`.
+
+5. **Fix Info Callout Styling (`WFH does not use leave balance.`):**
+   - Style with soft info tokens instead of plain gray: `background: #E3EDF5`, `color: #2F4F68`, `border: 1px solid #B9D3E6`, `border-radius: 10px`, `padding: 10px 14px`, `font-size: 13px`, leading `16px` info icon.
+
+6. **Fix `Reason *0 / 250` Label & Counter Collision:**
+   - Separate the label and character counter completely!
+   - Label `Reason *` (or `Description *` for Expense) sits alone above the textarea (`margin-bottom: 6px`).
+   - Place `0 / 250` **bottom-right below/inside the textarea** (`font-size: 12px`, `color: var(--text-tertiary)`, `text-align: right`, `margin-top: 4px`).
+   - Textarea: `min-height: 96px`, `border-radius: 10px`, `padding: 10px 12px`, `resize: vertical`.
+
+7. **Right-Align Form Footer Buttons (`Cancel` | `Submit request`):**
+   - Put footer actions in a row aligned to the **right** (`display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;`).
+   - `Cancel`: subtle ghost/secondary style (`color: var(--text-secondary)`).
+   - `Submit request`: primary button with leading `send` icon (`background: var(--primary)`, `color: var(--primary-ink)`, muted disabled state when invalid).
+   - Mobile (`< 768px`): sticky bottom action bar with `Cancel` + `Submit request`.
+
+8. **Fix Right-Side `ApprovalPathPreview` Card (Exact Redlines):**
+   - Make card sticky on desktop (`position: sticky; top: 88px;`).
+   - Styling: `background: var(--bg-surface)`, `border: 1px solid var(--border)`, `border-radius: 16px`, `padding: 18px 20px`, `box-shadow: var(--shadow-2)`.
+   - Header row: Title `This request will go through` (`15px / 600`, `--text-primary`) on left, and `updated just now` (`11px`, `--text-tertiary`, crisp contrast + `12px` refresh icon) on right.
+   - Replace the plain `"1"` text badge with **`28px` circular icon nodes** (`border: 2px solid var(--primary-400)` / `--primary-300`, `14px` icon inside: `send` for requester, `user` for manager, `heart-handshake` for HR, green `check` `#5FCB93` for Approved).
+   - Vertical connector: `2px` dashed `--primary-300` (`min-height: 16px`), solid green before `Approved`.
+   - Conditional steps display an amber pill chip: `Added: days > 3` / `Added: amount > ₹5,000` (`bg #FFE6D5`, `fg #8E4311`, `11px / 600`).
+   - Add a **bottom decision-time strip**: `background: var(--primary-50)`, `color: var(--primary-700)`, `border-radius: 10px`, `padding: 10px 12px`, `font-size: 11.5px`, text e.g. `Typical decision time 1–2 working days` (or balance note).
+   - Mobile (`< 768px`): collapse into an accordion titled `Approval path · {N} steps`.
+
+## Output Format
+Output **complete, copy-paste-ready code** for every modified file with zero `// TODO` or omitted placeholders.
+
+--- PASTE `NewRequestPage.tsx`, `NewRequestPage.module.scss`, `RequestForm.tsx`, `RequestForm.module.scss`, `ApprovalPathPreview.tsx`, `ApprovalPathPreview.module.scss`, `SegmentedControl.tsx` BELOW ---
