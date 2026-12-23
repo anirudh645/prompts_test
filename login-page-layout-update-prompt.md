@@ -56,3 +56,30 @@ Update the `/login` page layout to match the ApproveIt design doc more closely:
 ---
 
 --- PASTE `LoginPage.tsx` AND `LoginPage.module.scss` BELOW ---
+
+
+
+============
+
+All 4 points confirmed — please also deliver the files in 2–3 batches so nothing gets truncated.
+
+1. GET /users picker response shape & picker=all:
+- Always return the standard paginated envelope { items: [{ id, fullName, email, role }], page, size, totalItems, totalPages } for picker=managers and picker=delegates (UI can pass size=100 when loading dropdowns).
+- picker=all is allowed for ADMIN and HR ONLY (403 for EMPLOYEE/MANAGER), and returns minimal fields { id, fullName, email, role } (no leave balances) for All Requests / Audit filter dropdowns.
+- For picker=delegates: Yes, include mgr2 as long as mgr2.role === caller.role and mgr2._id !== caller.id (circular delegation is checked against overlapping delegation dates on POST /delegations, not managerId).
+
+2. PUT /users/{id} field rules & response envelope:
+- Yes: return 200 { user: UserDTO }.
+- role must be one of ['EMPLOYEE', 'MANAGER', 'HR', 'ADMIN']; leaveTotal must be an integer >= 0 and >= user.leaveUsed.
+- If changing role away from 'MANAGER' or 'HR' while other users still have managerId pointing to them: BLOCK with 400 and fieldErrors: { role: 'Reassign direct reports before changing this role' }.
+
+3. Manager-change request envelopes & ManagerRequestDTO:
+- Yes: POST /manager-change-requests returns 201 { managerRequest: ManagerRequestDTO }.
+- Yes: POST /manager-change-requests/{id}/decision returns 200 { managerRequest: ManagerRequestDTO }.
+- Yes: GET /manager-change-requests returns { items: ManagerRequestDTO[], page, size, totalItems, totalPages } for both EMPLOYEE (own) and ADMIN (all).
+- Yes: populate employee, currentManager (or null), requestedManager, and decidedBy (or null) as { id, fullName, email, role } alongside id, reason, status, comment, decidedAt, createdAt, updatedAt.
+
+4. Same manager check:
+- Yes: if requestedManagerId equals user.managerId, return 400 with fieldErrors: { requestedManagerId: 'You already report to this manager' }.
+
+Remember: server/ uses ESM ("type": "module") with .js imports, standalone MongoDB (NO transactions/startSession — use atomic conditional findOneAndUpdate + compensating rollback), and plain JS validators (NO zod). Proceed with Batch 1 now!
