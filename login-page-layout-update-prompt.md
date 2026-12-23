@@ -106,3 +106,49 @@ All 4 points confirmed — please deliver the files in 2–3 batches so nothing 
 - Yes: filter against createdAt using inclusive UTC day bounds (from + 'T00:00:00.000Z' to to + 'T23:59:59.999Z').
 
 Reminder: server/ uses ESM ("type": "module") with .js imports, standalone MongoDB (NO transactions/startSession — use atomic conditional findOneAndUpdate + compensating rollback for leavePending and Request.create), and plain JS validators (NO zod). Proceed with Batch 1 now!
+
+
+=============
+Here are the exact API shapes and asset paths (matched to Prompt 07 backend):
+
+1. GET /requests/form-options:
+- leaveCategories: string[] (e.g. ["Casual", "Annual", "Sick"])
+- expenseCategories: string[] (e.g. ["Travel", "Meals", "Accommodation", "Office supplies", "Other"])
+- holidays: { date: string; name: string }[]   // date format: "YYYY-MM-DD"
+- blockedRanges: { number: number; type: string; startDate: string; endDate: string; status: string }[]
+
+2. POST /requests/preview & POST /requests:
+- POST /requests/preview body: { type: 'LEAVE' | 'WFH' | 'EXPENSE', startDate?: string, endDate?: string, amount?: number }
+- POST /requests/preview response (HTTP 200 even when canSubmit is false):
+  {
+    workingDays: number,
+    steps: {
+      order: number,
+      label: string,                // 'Reporting Manager' or 'HR'
+      approverName: string,         // manager.fullName / 'Not assigned' / 'HR Team'
+      approverRole: 'HR' | null,
+      timeoutMinutes: number,
+      conditionApplied: string | null
+    }[],
+    hasManager: boolean,
+    canSubmit: boolean,
+    balanceAfter: number | null     // number for LEAVE, null for WFH / EXPENSE
+  }
+- POST /requests body: { type, category?, startDate?, endDate?, amount?, expenseDate?, reason }
+  (note: reason holds the description for EXPENSE, max 250 chars; Submit stays disabled until valid)
+- POST /requests response: 201 { request: RequestDTO }
+
+3. GET /requests & RequestDTO:
+- Query params: page, size, sort, search, status, type, from, to (YYYY-MM-DD inclusive UTC bounds on createdAt)
+- Response envelope: { items: RequestDTO[], page, size, totalItems, totalPages }
+- Exact RequestDTO fields:
+  { id, number, type, requester, category, startDate, endDate, days, amount, expenseDate, reason, status, steps, currentStep, approver, approverRole, dueAt, stepStartedAt, version, createdAt, updatedAt }
+  - Display request number as #${request.number} (e.g. #2041).
+  - requester, approver, and step approver/actedBy/onBehalfOf are { id, fullName, email, role } | null.
+  - Note: working days field is `days` (not workingDays), and request number is `number` (not requestNumber/displayId).
+
+4. Assets:
+- ill-no-manager.svg and ill-success.svg already exist in client/src/assets/illustrations/.
+- Import them via standard Vite ES imports (e.g. import illNoManager from '../../../assets/illustrations/ill-no-manager.svg'). Do NOT inline them or move them to client/public/.
+
+Reminder: No checkboxes in MyRequests table, page sizes [10, 20, 50], strict TypeScript (no any), SCSS Modules with CSS custom properties, and please deliver in 2–3 batches so nothing gets truncated. Proceed!
