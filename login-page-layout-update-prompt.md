@@ -154,16 +154,21 @@ Here are the exact API shapes and asset paths (matched to Prompt 07 backend):
 Reminder: No checkboxes in MyRequests table, page sizes [10, 20, 50], strict TypeScript (no any), SCSS Modules with CSS custom properties, and please deliver in 2–3 batches so nothing gets truncated. Proceed!
 
 =================================================
+Ran list Client source files for commit plan
 
-Run these commands inside the frontend folder (Client/) on the other device (PowerShell-safe, no &&). They commit every file cleanly in M1 → M10 order.
+Run these commands **inside the frontend folder (`Client/`)** on the other device (PowerShell-safe, no `&&`). They commit every file cleanly in **M1 → M10** order.
 
-Setup (if Git isn't initialized inside Client/ yet)
-powershell
+### Setup (if Git isn't initialized inside `Client/` yet)
+```powershell
 cd C:\React_Node\december_disconnect\Client
 git init
 git branch -M main
-M1 — Foundation, Connect screen, AppShell, Settings & Theme
-powershell
+```
+
+---
+
+### M1 — Foundation, Connect screen, AppShell, Settings & Theme
+```powershell
 git add .gitignore .prettierrc.json eslint.config.js index.html jest.config.cjs package.json package-lock.json tsconfig.json tsconfig.jest.json vite.config.ts ASSUMPTIONS.md DESIGN_GUIDE.md
 git add src/main.tsx src/vite-env.d.ts src/App.tsx src/App.test.tsx src/styles src/test src/types/api.ts src/api src/store
 git add src/components/ui/Badge.tsx src/components/ui/Badge.module.scss src/components/ui/Button.tsx src/components/ui/Button.module.scss src/components/ui/Icon.tsx src/components/ui/Icon.module.scss src/components/ui/Illustration.tsx
@@ -172,53 +177,74 @@ git add src/features/common/PlaceholderScreen.tsx src/features/connect src/featu
 # Optional: include if you want Lumi_Assets in the repo
 git add public/Lumi_Assets
 git commit -m "feat(m1): app foundation, connect screen, shell, settings & theme"
-M2 — Tasks, Notes, Version Diff, Conflicts & WindowedList
-powershell
+```
+
+### M2 — Tasks, Notes, Version Diff, Conflicts & WindowedList
+```powershell
 git add src/utils/idempotency.ts src/components/ui/DiffViewer.tsx src/components/ui/DiffViewer.module.scss src/components/ui/WindowedList.tsx src/components/ui/WindowedList.module.scss src/components/ui/__tests__/DiffViewer.test.tsx src/components/ui/__tests__/WindowedList.test.tsx src/features/common/ConflictModal.tsx src/features/common/ConflictModal.module.scss src/features/tasks src/features/notes
 git commit -m "feat(m2): tasks, notes, history diff, conflicts & windowed list"
-M3 — Calendar & Sandboxed Files
-powershell
+```
+
+### M3 — Calendar & Sandboxed Files
+```powershell
 git add src/utils/datetime.ts src/utils/__tests__/datetime.test.ts src/features/calendar src/features/files
 git commit -m "feat(m3): self-built calendar with DST helpers & sandboxed file browser"
-M4 — Streaming Chat, Jobs, Reminders & Uploads
-powershell
+```
+
+### M4 — Streaming Chat, Jobs, Reminders & Uploads
+```powershell
 git add src/features/chat src/features/jobs
 git commit -m "feat(m4): streaming chat with stop/retry, job queue & resumable uploads"
-M5 — SafeMarkdown, Models & Usage
-powershell
+```
+
+### M5 — SafeMarkdown, Models & Usage
+```powershell
 git add src/components/ui/SafeMarkdown.tsx src/components/ui/__tests__/SafeMarkdown.test.tsx src/features/models src/features/usage
 git commit -m "feat(m5): safe markdown, model catalog & exact usage cost tracking"
-M6 — Knowledge Base & Cited Answers
-powershell
+```
+
+### M6 — Knowledge Base & Cited Answers
+```powershell
 git add src/features/documents
 git commit -m "feat(m6): document indexing, cited answers, contradictions & quality chart"
-M7 — Assistants, Runs & Memory
-powershell
+```
+
+### M7 — Assistants, Runs & Memory
+```powershell
 git add src/features/assistants/AssistantsScreen.tsx src/features/assistants/AssistantsScreen.module.scss src/features/assistants/__tests__/AssistantsScreen.test.tsx src/features/runs src/features/memory
 git commit -m "feat(m7): meeting analyzer, sandboxed presentation, drafts, runs & memory"
-M8 — Safety, Approvals, Rules, Audit & Privacy
-powershell
+```
+
+### M8 — Safety, Approvals, Rules, Audit & Privacy
+```powershell
 git add src/features/safety
 git commit -m "feat(m8): approvals, dry-run mode, rules tester, audit verify & privacy controls"
-M9 — Routing, Custom Assistants/Plug-ins/MCP & Workflow Builder
-powershell
+```
+
+### M9 — Routing, Custom Assistants/Plug-ins/MCP & Workflow Builder
+```powershell
 git add src/features/assistants/ManageToolsPanel.tsx src/features/assistants/ManageToolsPanel.module.scss src/features/assistants/__tests__/ManageToolsPanel.test.tsx src/features/workflows
 git commit -m "feat(m9): unified routing, custom tools/MCP manager & SVG workflow builder"
-M10 — Quality Dashboard, Command Palette & README
-powershell
+```
+
+### M10 — Quality Dashboard, Command Palette & README
+```powershell
 git add src/components/shell/CommandPalette.tsx src/components/shell/__tests__/CommandPalette.test.tsx src/features/quality README.md
 git commit -m "feat(m10): quality & forecast screen, command palette & README"
-Verify & Push
-powershell
+```
+
+---
+
+### Verify & Push
+```powershell
 git status
 git log --oneline
-
-(Should show nothing left untracked except ignored folders like node_modules/, dist/, coverage/.)
+```
+*(Should show nothing left untracked except ignored folders like `node_modules/`, `dist/`, `coverage/`.)*
 
 Then push to your repo:
-
-powershell
+```powershell
 git remote add origin https://github.com/anirudh645/test_frontend.git
 git push -u origin main
-
-(If origin already exists and has older commits you want to check first, run git remote -v before adding it.)
+```
+*(If `origin` already exists and has older commits you want to check first, run `git remote -v` before adding it.)*
