@@ -153,132 +153,72 @@ Here are the exact API shapes and asset paths (matched to Prompt 07 backend):
 
 Reminder: No checkboxes in MyRequests table, page sizes [10, 20, 50], strict TypeScript (no any), SCSS Modules with CSS custom properties, and please deliver in 2–3 batches so nothing gets truncated. Proceed!
 
+=================================================
 
-=============
-# Fix `/requests/new` Layout & Visual Polish to Match the ApproveIt Design Doc
+Run these commands inside the frontend folder (Client/) on the other device (PowerShell-safe, no &&). They commit every file cleanly in M1 → M10 order.
 
-## Mandatory Clarification Rule
-If any component file (`NewRequestPage.tsx`, `RequestForm.tsx`, `ApprovalPathPreview.tsx`, `DateRangeCalendar.tsx`, `SegmentedControl.tsx`, or their `.module.scss` files) is missing below, **STOP and ask me for it before generating code**.
+Setup (if Git isn't initialized inside Client/ yet)
+powershell
+cd C:\React_Node\december_disconnect\Client
+git init
+git branch -M main
+M1 — Foundation, Connect screen, AppShell, Settings & Theme
+powershell
+git add .gitignore .prettierrc.json eslint.config.js index.html jest.config.cjs package.json package-lock.json tsconfig.json tsconfig.jest.json vite.config.ts ASSUMPTIONS.md DESIGN_GUIDE.md
+git add src/main.tsx src/vite-env.d.ts src/App.tsx src/App.test.tsx src/styles src/test src/types/api.ts src/api src/store
+git add src/components/ui/Badge.tsx src/components/ui/Badge.module.scss src/components/ui/Button.tsx src/components/ui/Button.module.scss src/components/ui/Icon.tsx src/components/ui/Icon.module.scss src/components/ui/Illustration.tsx
+git add src/components/shell/AppShell.tsx src/components/shell/AppShell.module.scss src/components/shell/navConfig.ts src/components/shell/__tests__/AppShell.test.tsx
+git add src/features/common/PlaceholderScreen.tsx src/features/connect src/features/settings
+# Optional: include if you want Lumi_Assets in the repo
+git add public/Lumi_Assets
+git commit -m "feat(m1): app foundation, connect screen, shell, settings & theme"
+M2 — Tasks, Notes, Version Diff, Conflicts & WindowedList
+powershell
+git add src/utils/idempotency.ts src/components/ui/DiffViewer.tsx src/components/ui/DiffViewer.module.scss src/components/ui/WindowedList.tsx src/components/ui/WindowedList.module.scss src/components/ui/__tests__/DiffViewer.test.tsx src/components/ui/__tests__/WindowedList.test.tsx src/features/common/ConflictModal.tsx src/features/common/ConflictModal.module.scss src/features/tasks src/features/notes
+git commit -m "feat(m2): tasks, notes, history diff, conflicts & windowed list"
+M3 — Calendar & Sandboxed Files
+powershell
+git add src/utils/datetime.ts src/utils/__tests__/datetime.test.ts src/features/calendar src/features/files
+git commit -m "feat(m3): self-built calendar with DST helpers & sandboxed file browser"
+M4 — Streaming Chat, Jobs, Reminders & Uploads
+powershell
+git add src/features/chat src/features/jobs
+git commit -m "feat(m4): streaming chat with stop/retry, job queue & resumable uploads"
+M5 — SafeMarkdown, Models & Usage
+powershell
+git add src/components/ui/SafeMarkdown.tsx src/components/ui/__tests__/SafeMarkdown.test.tsx src/features/models src/features/usage
+git commit -m "feat(m5): safe markdown, model catalog & exact usage cost tracking"
+M6 — Knowledge Base & Cited Answers
+powershell
+git add src/features/documents
+git commit -m "feat(m6): document indexing, cited answers, contradictions & quality chart"
+M7 — Assistants, Runs & Memory
+powershell
+git add src/features/assistants/AssistantsScreen.tsx src/features/assistants/AssistantsScreen.module.scss src/features/assistants/__tests__/AssistantsScreen.test.tsx src/features/runs src/features/memory
+git commit -m "feat(m7): meeting analyzer, sandboxed presentation, drafts, runs & memory"
+M8 — Safety, Approvals, Rules, Audit & Privacy
+powershell
+git add src/features/safety
+git commit -m "feat(m8): approvals, dry-run mode, rules tester, audit verify & privacy controls"
+M9 — Routing, Custom Assistants/Plug-ins/MCP & Workflow Builder
+powershell
+git add src/features/assistants/ManageToolsPanel.tsx src/features/assistants/ManageToolsPanel.module.scss src/features/assistants/__tests__/ManageToolsPanel.test.tsx src/features/workflows
+git commit -m "feat(m9): unified routing, custom tools/MCP manager & SVG workflow builder"
+M10 — Quality Dashboard, Command Palette & README
+powershell
+git add src/components/shell/CommandPalette.tsx src/components/shell/__tests__/CommandPalette.test.tsx src/features/quality README.md
+git commit -m "feat(m10): quality & forecast screen, command palette & README"
+Verify & Push
+powershell
+git status
+git log --oneline
 
-## Constraints
-- **Do NOT** change API payloads, RTK Query endpoints, form validation logic, or the disabled-submit rule (`Submit request` stays disabled until the form is valid).
-- Use **React + TypeScript + SCSS Modules** with CSS custom properties only (no extra UI/icon/styling libraries; use existing `client/src/assets/icons/` SVGs).
-- Preserve full responsiveness at `375px`, `768px`, and `1280px` (`44×44px` min tap targets, zero horizontal overflow).
+(Should show nothing left untracked except ignored folders like node_modules/, dist/, coverage/.)
 
-## Exact Visual Bugs to Fix (From Current Screenshot → Design Doc)
+Then push to your repo:
 
-1. **Page Header & Sticky Navbar Clearance:**
-   - Ensure the `64px` sticky top bar has solid `background: var(--bg-surface)`, `border-bottom: 1px solid var(--border)`, and proper `z-index` so page content never clips beneath it.
-   - Add proper top padding inside the main content container (`max-width: 1200px`, `padding: 24px 32px` desktop, `24px` tablet, `16px` mobile).
-   - Render the **missing** page header above the 2-column layout:
-     - Breadcrumb: `My Requests / New request` (`12px`, `--text-tertiary`, clickable `My Requests` link)
-     - H1: `New request` (`30px / 38px`, bold `700`, `--text-primary`)
-     - Subtitle: `Choose a type, fill in the details and review the approval path` (`14px`, `--text-secondary`)
+powershell
+git remote add origin https://github.com/anirudh645/test_frontend.git
+git push -u origin main
 
-2. **2-Column Grid & Card Styling:**
-   - Desktop (`> 1024px`): `grid-template-columns: minmax(0, 1fr) 360px` (preview max-width `420px`), `gap: 24px`, `align-items: start`.
-   - Form card: `background: var(--bg-surface)`, `border: 1px solid var(--border)`, `border-radius: 16px`, `padding: 24px`, `box-shadow: var(--shadow-1)`.
-
-3. **Request Type Segmented Switcher (`Leave | WFH | Expense`):**
-   - Pill container with `background: var(--bg-sunken)`, `padding: 4px`, `border-radius: 10px`, `display: inline-flex`, `gap: 4px`.
-   - Add **leading 16px icons** to each option: `plane` for `Leave`, `house` for `WFH`, `receipt` for `Expense`.
-   - Active tab: `background: var(--bg-surface)`, `color: var(--primary-700)`, `font-weight: 600`, `box-shadow: var(--shadow-1)`, `border-radius: 8px`.
-
-4. **Fix Field Grid Rows & Remove Stray Calendar Button:**
-   - **Remove the orphaned standalone calendar icon button** currently rendered below the `To *` field. Keep calendar trigger integrated cleanly inside the date input/field.
-   - **WFH:** Put `From *` and `To *` **side-by-side** in a 2-column grid (`grid-template-columns: 1fr 1fr; gap: 16px;`, stacking on `< 640px`). Below the dates, show the green pill `{N} working days` (`bg #DDF5E7`, `fg #145C3B`, `border-radius: 99px`, `padding: 4px 10px`, `12px / 600`).
-   - **Leave:** Put `Category *`, `From *`, and `To *` in a clean **3-column grid row** (stacking cleanly on tablet/mobile), followed by the green `{N} working days` pill + helper `Weekends and holidays are skipped`, then the `LeaveBalanceMeter` preview card.
-   - **Expense:** `Category *` full width, then `Amount (₹) *` and `Expense date *` **side-by-side** in a 2-column row, then `Description *`.
-   - All inputs: `height: 42px`, `border-radius: 10px`, `border: 1px solid var(--border)`, `padding: 0 12px`, `font-size: 14px`.
-
-5. **Fix Info Callout Styling (`WFH does not use leave balance.`):**
-   - Style with soft info tokens instead of plain gray: `background: #E3EDF5`, `color: #2F4F68`, `border: 1px solid #B9D3E6`, `border-radius: 10px`, `padding: 10px 14px`, `font-size: 13px`, leading `16px` info icon.
-
-6. **Fix `Reason *0 / 250` Label & Counter Collision:**
-   - Separate the label and character counter completely!
-   - Label `Reason *` (or `Description *` for Expense) sits alone above the textarea (`margin-bottom: 6px`).
-   - Place `0 / 250` **bottom-right below/inside the textarea** (`font-size: 12px`, `color: var(--text-tertiary)`, `text-align: right`, `margin-top: 4px`).
-   - Textarea: `min-height: 96px`, `border-radius: 10px`, `padding: 10px 12px`, `resize: vertical`.
-
-7. **Right-Align Form Footer Buttons (`Cancel` | `Submit request`):**
-   - Put footer actions in a row aligned to the **right** (`display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;`).
-   - `Cancel`: subtle ghost/secondary style (`color: var(--text-secondary)`).
-   - `Submit request`: primary button with leading `send` icon (`background: var(--primary)`, `color: var(--primary-ink)`, muted disabled state when invalid).
-   - Mobile (`< 768px`): sticky bottom action bar with `Cancel` + `Submit request`.
-
-8. **Fix Right-Side `ApprovalPathPreview` Card (Exact Redlines):**
-   - Make card sticky on desktop (`position: sticky; top: 88px;`).
-   - Styling: `background: var(--bg-surface)`, `border: 1px solid var(--border)`, `border-radius: 16px`, `padding: 18px 20px`, `box-shadow: var(--shadow-2)`.
-   - Header row: Title `This request will go through` (`15px / 600`, `--text-primary`) on left, and `updated just now` (`11px`, `--text-tertiary`, crisp contrast + `12px` refresh icon) on right.
-   - Replace the plain `"1"` text badge with **`28px` circular icon nodes** (`border: 2px solid var(--primary-400)` / `--primary-300`, `14px` icon inside: `send` for requester, `user` for manager, `heart-handshake` for HR, green `check` `#5FCB93` for Approved).
-   - Vertical connector: `2px` dashed `--primary-300` (`min-height: 16px`), solid green before `Approved`.
-   - Conditional steps display an amber pill chip: `Added: days > 3` / `Added: amount > ₹5,000` (`bg #FFE6D5`, `fg #8E4311`, `11px / 600`).
-   - Add a **bottom decision-time strip**: `background: var(--primary-50)`, `color: var(--primary-700)`, `border-radius: 10px`, `padding: 10px 12px`, `font-size: 11.5px`, text e.g. `Typical decision time 1–2 working days` (or balance note).
-   - Mobile (`< 768px`): collapse into an accordion titled `Approval path · {N} steps`.
-
-## Output Format
-Output **complete, copy-paste-ready code** for every modified file with zero `// TODO` or omitted placeholders.
-
---- PASTE `NewRequestPage.tsx`, `NewRequestPage.module.scss`, `RequestForm.tsx`, `RequestForm.module.scss`, `ApprovalPathPreview.tsx`, `ApprovalPathPreview.module.scss`, `SegmentedControl.tsx` BELOW ---
-
-
-
-
-________&&&&&&&&
-
-$expected = @(
-  "cli.py","main.py","serve.py",
-  "assistant\__init__.py","assistant\config.py","assistant\config_validation.py",
-  "assistant\domain.py","assistant\logging_setup.py","assistant\monitoring.py",
-  "assistant\observability.py","assistant\seed_loader.py","assistant\storage.py",
-  "assistant\api\__init__.py","assistant\api\app.py","assistant\api\errors.py",
-  "assistant\api\handlers.py","assistant\api\middleware.py","assistant\api\schemas.py",
-  "assistant\db\__init__.py","assistant\db\migrate.py","assistant\db\models.py",
-  "assistant\db\migrations\env.py",
-  "assistant\db\migrations\versions\001_m2_initial_schema.py",
-  "assistant\db\migrations\versions\002_m3_idempotency_hooks.py",
-  "assistant\db\migrations\versions\003_m4_jobs_uploads.py",
-  "assistant\db\migrations\versions\004_m5_llm_gateway.py",
-  "assistant\db\migrations\versions\005_m6_rag_knowledge.py",
-  "assistant\db\migrations\versions\006_m7_workflows_and_memory.py",
-  "assistant\db\migrations\versions\007_m8_safety_audit.py",
-  "assistant\db\migrations\versions\008_m9_orchestration.py",
-  "assistant\llm\__init__.py","assistant\llm\agents.py","assistant\llm\gateway.py","assistant\llm\providers.py",
-  "assistant\orchestration\__init__.py","assistant\orchestration\mcp_bridge.py",
-  "assistant\orchestration\router.py","assistant\orchestration\workflow_engine.py",
-  "assistant\rag\__init__.py","assistant\rag\embeddings_and_chroma.py","assistant\rag\extractors.py",
-  "assistant\rag\knowledge_service.py","assistant\rag\rag_agents.py","assistant\rag\rag_repository.py",
-  "assistant\repositories\__init__.py","assistant\repositories\converters.py","assistant\repositories\jobs_uploads.py",
-  "assistant\repositories\knowledge.py","assistant\repositories\llm_repository.py","assistant\repositories\merge.py",
-  "assistant\repositories\store.py","assistant\repositories\workflow_memory_repository.py","assistant\repositories\workflows_memory.py",
-  "assistant\safety\__init__.py","assistant\safety\anomaly_monitor.py","assistant\safety\audit_log.py",
-  "assistant\safety\data_export_erase.py","assistant\safety\injection_guard.py","assistant\safety\pii_vault.py",
-  "assistant\safety\policy_engine.py",
-  "assistant\services\__init__.py","assistant\services\cache.py","assistant\services\calendar_service.py",
-  "assistant\services\file_inspector.py","assistant\services\file_service.py","assistant\services\hook_service.py",
-  "assistant\services\job_service.py","assistant\services\knowledge_service.py","assistant\services\note_service.py",
-  "assistant\services\progress.py","assistant\services\sandbox.py","assistant\services\task_service.py",
-  "assistant\services\upload_service.py",
-  "assistant\workflows\__init__.py","assistant\workflows\email_assistant.py","assistant\workflows\graph_runner.py",
-  "assistant\workflows\meeting_analyzer.py","assistant\workflows\memory_manager.py",
-  "assistant\workflows\presentation_creator.py","assistant\workflows\rag_client.py"
-)
-$missing = $expected | Where-Object { -not (Test-Path "src\$_") }
-if ($missing) { "MISSING:"; $missing } else { "ALL 80 FILES PRESENT!" }
-
-
-
-_______&&&_________
-
-$expected = "cli.py","main.py","serve.py","assistant\__init__.py","assistant\config.py","assistant\config_validation.py","assistant\domain.py","assistant\logging_setup.py","assistant\monitoring.py","assistant\observability.py","assistant\seed_loader.py","assistant\storage.py","assistant\api\__init__.py","assistant\api\app.py","assistant\api\errors.py","assistant\api\handlers.py","assistant\api\middleware.py","assistant\api\schemas.py","assistant\db\__init__.py","assistant\db\migrate.py","assistant\db\models.py","assistant\db\migrations\env.py","assistant\db\migrations\script.py.mako","assistant\db\migrations\versions\001_m2_initial_schema.py","assistant\db\migrations\versions\002_m3_idempotency_hooks.py","assistant\db\migrations\versions\003_m4_jobs_uploads.py","assistant\db\migrations\versions\004_m5_llm_gateway.py","assistant\db\migrations\versions\005_m6_rag_knowledge.py","assistant\db\migrations\versions\006_m7_workflows_and_memory.py","assistant\db\migrations\versions\007_m8_safety_audit.py","assistant\db\migrations\versions\008_m9_orchestration.py","assistant\llm\__init__.py","assistant\llm\agents.py","assistant\llm\gateway.py","assistant\llm\providers.py","assistant\orchestration\__init__.py","assistant\orchestration\mcp_bridge.py","assistant\orchestration\router.py","assistant\orchestration\workflow_engine.py","assistant\rag\__init__.py","assistant\rag\embeddings_and_chroma.py","assistant\rag\extractors.py","assistant\rag\knowledge_service.py","assistant\rag\rag_agents.py","assistant\rag\rag_repository.py","assistant\repositories\__init__.py","assistant\repositories\converters.py","assistant\repositories\jobs_uploads.py","assistant\repositories\knowledge.py","assistant\repositories\llm_repository.py","assistant\repositories\merge.py","assistant\repositories\store.py","assistant\repositories\workflow_memory_repository.py","assistant\repositories\workflows_memory.py","assistant\safety\__init__.py","assistant\safety\anomaly_monitor.py","assistant\safety\audit_log.py","assistant\safety\data_export_erase.py","assistant\safety\injection_guard.py","assistant\safety\pii_vault.py","assistant\safety\policy_engine.py","assistant\services\__init__.py","assistant\services\cache.py","assistant\services\calendar_service.py","assistant\services\file_inspector.py","assistant\services\file_service.py","assistant\services\hook_service.py","assistant\services\job_service.py","assistant\services\knowledge_service.py","assistant\services\note_service.py","assistant\services\progress.py","assistant\services\sandbox.py","assistant\services\task_service.py","assistant\services\upload_service.py","assistant\workflows\__init__.py","assistant\workflows\email_assistant.py","assistant\workflows\graph_runner.py","assistant\workflows\meeting_analyzer.py","assistant\workflows\memory_manager.py","assistant\workflows\presentation_creator.py","assistant\workflows\rag_client.py"; $m = $expected | Where-Object { -not (Test-Path (Join-Path "src" $_)) }; if ($m) { "MISSING:"; $m } else { "ALL 81 FILES PRESENT!" }
-
-
-
-______&&&__________
-
-curl.exe -i "<BASE_URL>/v1/messages" `
-  -H "Content-Type: application/json" `
-  -H "x-portkey-api-key: <KEY>" `
-  -H "x-api-key: portkey-managed" `
-  -H "anthropic-version: 2023-06-01" `
-  -d '{\"model\":\"claude-3-5-sonnet-latest\",\"max_tokens\":16,\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'
+(If origin already exists and has older commits you want to check first, run git remote -v before adding it.)
